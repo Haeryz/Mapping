@@ -1,0 +1,25 @@
+[project]
+name = "indoor-nav"
+version = "0.1.0"
+description = "致遠樓 1F 室內定位與智慧導覽"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "faiss-cpu>=1.8",
+    "matplotlib>=3.7",
+    "networkx>=3.0",
+    "numpy>=1.26",
+    "opencv-python-headless>=5.1.0.95",
+    "pandas>=2.0",
+    "pillow>=10.1",
+    "pillow-heif>=0.16",
+    "scipy>=1.18.1",
+    "streamlit>=1.40",
+    "torch>=2.2",
+    "torchvision>=0.29.2",
+    "transformers>=4.40",
+]
+
+[tool.uv]
+package = false                       # 直接執行的程式，不需要打包
+python-preference = "only-managed"    # 用 uv 自己的 Python，不受 Anaconda 影響

@@ -1,0 +1,10 @@
+{
+ "dinov2": 0.8203,
+ "dinov2+orb": 43.0,
+ "dinov2+sift": 44.0,
+ "dinov2+lightglue": 73.0,
+ "text_weight": {
+  "DINOv2": 0.2,
+  "DINOv2 + LightGlue": 1
+ }
+}

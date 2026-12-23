@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# 系統與編輯器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 可重新產生的大檔案（uv run evaluate.py）
+data/*.npz
+data/cache/
+
+# 機密設定
+.env
+.streamlit/secrets.toml
