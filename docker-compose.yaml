@@ -1,0 +1,53 @@
+# docker compose up --build   → http://localhost:3000
+name: indoor-nav
+services:
+  api:
+    build:
+      context: .
+      dockerfile_inline: |
+        # API：模型與影像資料庫都在建置時放進映像檔，啟動後不需要網路
+        FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+        RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
+        WORKDIR /app
+        ENV UV_PYTHON_PREFERENCE=only-system UV_LINK_MODE=copy UV_HTTP_TIMEOUT=600 HF_HOME=/opt/hf PYTHONUNBUFFERED=1 PATH=/app/.venv/bin:$$PATH
+
+        COPY pyproject.toml uv.lock .python-version ./
+        RUN uv sync --locked --no-cache
+
+        # 照片或這幾個檔案有變動時才會重建資料庫
+        COPY core.py rerank.py language.py build_db.py ./
+        COPY data data
+        COPY Day Day
+        COPY Night Night
+        RUN python build_db.py && python -c "from language import TextLocator; TextLocator()"
+
+        COPY *.py ./
+        ENV HF_HUB_OFFLINE=1 NAV_HOST=0.0.0.0
+        EXPOSE 8000
+        HEALTHCHECK --interval=10s --timeout=5s --start-period=90s CMD python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=4)"
+        CMD ["python", "api.py"]
+    init: true
+    ports: ["127.0.0.1:8000:8000"]      # 只開放本機
+    restart: unless-stopped
+    # 有 NVIDIA 顯示卡（已裝驅動程式與 NVIDIA Container Toolkit）時，取消下面這行的註解：
+    # gpus: all
+
+  web:
+    build:
+      context: ./web
+      dockerfile_inline: |
+        FROM oven/bun:1.4.5
+        WORKDIR /app
+        ENV NEXT_TELEMETRY_DISABLED=1
+        COPY package.json bun.lock ./
+        RUN bun install --frozen-lockfile
+        COPY . .
+        RUN bun run build
+        EXPOSE 3000
+        CMD ["bun", "--bun", "next", "start", "-H", "0.0.0.0", "-p", "3000"]
+    init: true
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

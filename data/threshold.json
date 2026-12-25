@@ -6,5 +6,6 @@
  "text_weight": {
   "DINOv2": 0.2,
   "DINOv2 + LightGlue": 1
- }
+ },
+ "api": 56
 }

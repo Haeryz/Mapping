@@ -1,0 +1,20 @@
+{
+  "name": "indoor-nav-web",
+  "private": true,
+  "scripts": {
+    "dev": "bun --bun next dev -H 127.0.0.1 -p 3000",
+    "build": "bun --bun next build",
+    "start": "bun --bun next start -H 127.0.0.1 -p 3000"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "5.9"
+  }
+}

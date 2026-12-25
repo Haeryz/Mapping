@@ -56,6 +56,14 @@ class LightGlue:
         self.torch, self.device, self.k = torch, torch_device(), max_keypoints
         self.model = AutoModel.from_pretrained(LIGHTGLUE).eval().to(self.device)
 
+    @staticmethod
+    def half_copy(model, dtype, layers):
+        """只留配對部分、固定層數的複本（不做提早停止，GPU 才不用一直等 CPU）"""
+        import copy
+        m = copy.deepcopy(model).to(dtype).eval()
+        m.num_layers, m.depth_confidence, m.width_confidence = layers, -1, -1
+        return m
+
     def features(self, im):
         g = to_gray(im)
         x = self.torch.from_numpy(g.astype("float32") / 255)[None, None].repeat(1, 3, 1, 1).to(self.device)

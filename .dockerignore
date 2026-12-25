@@ -1,0 +1,13 @@
+*
+!pyproject.toml
+!uv.lock
+!.python-version
+!*.py
+!data
+!Day
+!Night
+data/*.npz
+data/cache
+data/friend
+**/.DS_Store
+**/__pycache__

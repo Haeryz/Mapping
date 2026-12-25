@@ -8,7 +8,7 @@
 新增照片時請照同樣的編號放，或直接改這個檔案。
 
 ## 第一次使用（Windows）
-1. 把整個 `indoor_nav` 資料夾解壓縮到桌面。
+1. 把整個專案資料夾解壓縮到桌面。
 2. 照片放在專案裡的 `Day/pos 1` … `Day/pos 15` 與 `Night/pos 1` … `Night/pos 15`。
    （也支援舊的 `position_2/day` 格式：放在專案內的 `photos`，或桌面的 `致遠樓1樓`。）
 3. 依序雙擊：
@@ -38,6 +38,26 @@ uv run streamlit run app.py     # 開啟網頁
 - 示範「無法可靠定位」：上傳 `data/unknown` 裡的南側電梯口照片，並先確認目前的門檻會拒絕它。
 - 手機使用：手機和電腦連同一個 Wi-Fi，開啟黑色視窗顯示的 Network URL。學校網路可能會擋，請先試過。
 
+## 快速版：FastAPI + Next.js（Bun）
+先安裝 uv 與 [Bun](https://bun.sh)，再執行 `./start.sh`（Windows：`4_start_fast_web.bat`），開啟 <http://localhost:3000>。第一次會下載模型，需要網路。只開放本機連線。
+執行前要有資料庫（`uv run evaluate.py`）。原本的 Streamlit 版仍可使用。
+
+| 端點 | 用途 |
+|---|---|
+| `POST /localize` | 表單欄位 `image`（必填）、`description`、`threshold` → `location_id`、`status`、`score`、`matches`、`candidates` |
+| `GET /route?start=1F_02&destination=1F_12` | `path_nodes`、`distance_estimate`、`steps` |
+| `GET /map`、`/floorplan`、`/photo/…`、`/health` | 地圖、平面圖、資料庫縮圖、狀態 |
+
+互動文件在 <http://127.0.0.1:8000/docs>。速度與準確率見 `results/api_benchmark.md`；**照片有增減時**，跑完 `evaluate.py` 後要再跑 `uv run bench_api.py` 更新快速版的門檻。
+程式：`engine.py` 推論、`api.py` 端點、`web/` 網頁、`test_api.py` 測試。
+
+### 用 Docker（Linux）
+```
+docker compose up --build
+```
+開啟 <http://localhost:3000>，關閉用 `docker compose down`。有 NVIDIA 顯示卡時，先取消 `docker-compose.yaml` 裡 `gpus: all` 的註解，並安裝 NVIDIA 驅動程式與 [Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)。
+第一次建置要連網路，會下載套件與模型，並用 `Day`、`Night` 的照片建立資料庫；之後啟動不需要網路。照片有增減時，重新執行同一個指令。
+
 ## 做法
 | 步驟 | 作法 |
 |---|---|
@@ -58,5 +78,9 @@ uv run streamlit run app.py     # 開啟網頁
 - 增減照片後，重跑 `2_build_and_evaluate.bat`。
 - 地點名稱：改 `data/map.json` 的 `name`。
 
+## 完整資料的結果
+同學的 237 張資料（14 個位置都有白天與晚上，見 `data/friend`）日夜互測：**DINOv2 + LightGlue 89.0%** 最好，只用 DINOv2 為 73.0%，
+訓練出來的分類器最高 72.2%。詳見 `results/train_compare.md`，重跑用 `uv run train_compare.py`（約 4 分鐘）。
+
 ## 檔案
-`core.py` 核心、`rerank.py` ORB／LightGlue 比對、`language.py` 文字描述、`methods.py` 其他比較方法、`significance.py` 統計檢定、`build_db.py` 建資料庫、`evaluate.py` 評估、`app.py` 網頁、`test_core.py` 路線與定位邏輯測試、`pyproject.toml` 與 `uv.lock` 套件清單與鎖定版本。
+`core.py` 核心、`rerank.py` ORB／LightGlue 比對、`language.py` 文字描述、`methods.py` 其他比較方法、`significance.py` 統計檢定、`train_compare.py` 訓練分類器比較、`build_db.py` 建資料庫、`evaluate.py` 評估、`app.py` 網頁、`test_core.py` 路線與定位邏輯測試、`pyproject.toml` 與 `uv.lock` 套件清單與鎖定版本。

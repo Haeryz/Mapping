@@ -16,3 +16,9 @@ data/cache/
 # 機密設定
 .env
 .streamlit/secrets.toml
+
+# 前端
+web/node_modules/
+web/.next/
+web/next-env.d.ts
+*.tsbuildinfo
